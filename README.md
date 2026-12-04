@@ -60,6 +60,39 @@ MOT17 Ground Truth + Exported Predictions
           MOT Tracking Metrics
 ```
 
+## Visual Results
+
+### Multi-Object Tracking
+
+![Tracking Demo](assets/tracking_demo_frame.png)
+
+### Tracking Analytics
+
+| Analysis | Visualization |
+|---|---|
+| Object distribution | Class Counts |
+| Track persistence | Track Duration |
+| Movement distance | Path Length |
+| Object movement | Trajectory Analysis |
+
+### Object Distribution
+
+![Class Counts](assets/class_counts.png)
+
+### Track Duration
+
+![Track Durations](assets/track_durations.png)
+
+### Trajectory Analysis
+
+![Path Lengths](assets/path_lengths.png)
+
+![Top Trajectories](assets/top_trajectories.png)
+
+### Tracker Configuration Comparison
+
+![Tracker Comparison](assets/tracker_comparison.png)
+
 ## Technology Stack
 
 | Component | Technology |
