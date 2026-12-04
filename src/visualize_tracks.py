@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "outputs" / "trajectories"
 CSV_PATH = DATA_PATH / "tracks.csv"
 SUMMARY_PATH = DATA_PATH / "track_summary.csv"
-PLOT_PATH = ROOT / "outputs" / "trajectories" / "plots"
+PLOT_PATH = ROOT / "assets"
 
 
 def main():
