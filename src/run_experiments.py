@@ -94,7 +94,13 @@ def load_tracker_config(config_path):
 
 
 def calculate_track_statistics(track_frames, confidences):
-    """Calculate descriptive statistics from observed tracker outputs."""
+    """
+    Calculate descriptive statistics from tracker observations.
+
+    detection_gap_events counts gaps between consecutive observations
+    of the same track. It is not a direct measurement of detector
+    false negatives or missed objects.
+    """
     observed_lengths = [len(frames) for frames in track_frames.values()]
 
     gap_events = sum(

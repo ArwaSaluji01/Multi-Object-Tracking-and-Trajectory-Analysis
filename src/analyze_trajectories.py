@@ -156,7 +156,9 @@ def calculate_metrics(df):
                 float(interval_speeds.max()) if len(interval_speeds) else 0.0
             ),
             "straightness": (
-                net_displacement / path_length if path_length > 0 else 0.0
+                min(1.0, max(0.0, net_displacement / path_length))
+                if path_length > 0
+                else 0.0
             ),
         })
 
