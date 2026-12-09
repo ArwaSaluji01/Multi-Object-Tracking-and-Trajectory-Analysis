@@ -1,9 +1,20 @@
+from pathlib import Path
+
 import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import pandas as pd
-from pathlib import Path
+
+from src.plot_style import (
+    RED,
+    BLUE,
+    CREAM,
+    CHARCOAL,
+    apply_theme,
+    style_axis,
+    save_figure,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,10 +23,11 @@ OUTPUT = ROOT / "assets" / "tracker_comparison.png"
 
 
 def main():
+    apply_theme()
+
     if not INPUT.is_file():
         raise FileNotFoundError(
-            f"Experiment results not found: {INPUT}. "
-            "Run src.run_experiments first."
+            f"Experiment results not found: {INPUT}"
         )
 
     df = pd.read_csv(INPUT)
@@ -58,34 +70,46 @@ def main():
 
     try:
         for ax, (column, title, ylabel) in zip(axes, metrics):
+            values = df[column].astype(float)
+
             bars = ax.bar(
                 df["experiment"],
-                df[column],
-                width=0.55,
+                values,
+                color=[
+                    RED if value == values.min() else BLUE
+                    for value in values
+                ],
+                edgecolor=CHARCOAL,
+                linewidth=0.5,
+                width=0.58,
             )
 
-            ax.set_title(title, fontsize=12, fontweight="bold")
-            ax.set_ylabel(ylabel)
-            ax.grid(axis="y", alpha=0.25)
-            ax.set_axisbelow(True)
+            ax.bar_label(
+                bars,
+                padding=3,
+                fmt="%.2f" if column == "processing_fps" else "%.0f",
+                fontsize=9,
+                color=CHARCOAL,
+            )
 
-            ax.bar_label(bars, padding=3, fmt="%.2f")
+            ax.set_title(title)
+            ax.set_ylabel(ylabel)
+            style_axis(ax)
 
         fig.suptitle(
             "ByteTrack Configuration Comparison",
             fontsize=16,
             fontweight="bold",
+            color=CHARCOAL,
         )
 
-        fig.tight_layout()
+        fig.tight_layout(rect=[0, 0, 1, 0.96])
 
-        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(OUTPUT, dpi=220, bbox_inches="tight")
+        save_figure(fig, OUTPUT)
 
-    finally:
+    except Exception:
         plt.close(fig)
-
-    print(f"Visualization saved: {OUTPUT}")
+        raise
 
 
 if __name__ == "__main__":

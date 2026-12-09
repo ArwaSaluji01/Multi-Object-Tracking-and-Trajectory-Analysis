@@ -6,20 +6,29 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-if __package__:
-    from src.io_validation import read_validated_csv
-else:
-    from io_validation import read_validated_csv
+from src.io_validation import read_validated_csv
+from src.plot_style import (
+    RED,
+    BLUE,
+    CREAM,
+    CHARCOAL,
+    PALETTE,
+    apply_theme,
+    style_axis,
+    save_figure,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
+
 DATA_PATH = ROOT / "outputs" / "trajectories"
 CSV_PATH = DATA_PATH / "tracks.csv"
 SUMMARY_PATH = DATA_PATH / "track_summary.csv"
-PLOT_PATH = ROOT / "assets"
+OUTPUT_PATH = ROOT / "assets"
 
 
 def main():
-    PLOT_PATH.mkdir(parents=True, exist_ok=True)
+    apply_theme()
+    OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
 
     tracks = read_validated_csv(
         CSV_PATH,
@@ -45,43 +54,76 @@ def main():
         description="Track summary CSV",
     )
 
-    # 1. Number of unique track IDs by class
+    # 1. Unique track IDs by object class
     counts = (
         tracks.groupby("class_name")["track_id"]
         .nunique()
-        .sort_values()
+        .sort_values(ascending=True)
     )
 
-    plt.figure(figsize=(10, 7))
-    counts.plot(kind="barh")
-    plt.xlabel("Unique track IDs")
-    plt.ylabel("Object class")
-    plt.title("Tracked IDs by Object Class")
-    plt.tight_layout()
-    plt.savefig(PLOT_PATH / "class_counts.png", dpi=160)
-    plt.close()
+    fig, ax = plt.subplots(figsize=(10, 7))
+
+    colors = [
+        RED if index >= len(counts) - 3 else BLUE
+        for index in range(len(counts))
+    ]
+
+    bars = ax.barh(
+        counts.index,
+        counts.values,
+        color=colors,
+        edgecolor=CHARCOAL,
+        linewidth=0.35,
+    )
+
+    ax.bar_label(bars, padding=3, fontsize=8)
+    ax.set_xlabel("Unique track IDs")
+    ax.set_ylabel("Object class")
+    ax.set_title("Tracked IDs by Object Class")
+    style_axis(ax)
+
+    fig.tight_layout()
+    save_figure(fig, OUTPUT_PATH / "class_counts.png")
 
     # 2. Track duration distribution
-    plt.figure(figsize=(9, 5))
-    plt.hist(summary["duration_seconds"], bins=30)
-    plt.xlabel("Observed duration (seconds)")
-    plt.ylabel("Number of tracks")
-    plt.title("Track Duration Distribution")
-    plt.tight_layout()
-    plt.savefig(PLOT_PATH / "track_durations.png", dpi=160)
-    plt.close()
+    fig, ax = plt.subplots(figsize=(9, 5))
 
-    # 3. Path length distribution
-    plt.figure(figsize=(9, 5))
-    plt.hist(summary["path_length_pixels"], bins=30)
-    plt.xlabel("Path length (pixels)")
-    plt.ylabel("Number of tracks")
-    plt.title("Trajectory Path Length Distribution")
-    plt.tight_layout()
-    plt.savefig(PLOT_PATH / "path_lengths.png", dpi=160)
-    plt.close()
+    ax.hist(
+        summary["duration_seconds"],
+        bins=30,
+        color=BLUE,
+        edgecolor=CHARCOAL,
+        linewidth=0.7,
+    )
 
-    # 4. Trajectories for the most frequently observed tracks
+    ax.set_xlabel("Observed duration (seconds)")
+    ax.set_ylabel("Number of tracks")
+    ax.set_title("Track Duration Distribution")
+    style_axis(ax)
+
+    fig.tight_layout()
+    save_figure(fig, OUTPUT_PATH / "track_durations.png")
+
+    # 3. Trajectory path length distribution
+    fig, ax = plt.subplots(figsize=(9, 5))
+
+    ax.hist(
+        summary["path_length_pixels"],
+        bins=30,
+        color=BLUE,
+        edgecolor=CHARCOAL,
+        linewidth=0.7,
+    )
+
+    ax.set_xlabel("Path length (pixels)")
+    ax.set_ylabel("Number of tracks")
+    ax.set_title("Trajectory Path Length Distribution")
+    style_axis(ax)
+
+    fig.tight_layout()
+    save_figure(fig, OUTPUT_PATH / "path_lengths.png")
+
+    # 4. Fifteen most frequently observed trajectories
     top_ids = (
         tracks.groupby("track_id")["frame"]
         .count()
@@ -89,29 +131,39 @@ def main():
         .index
     )
 
-    plt.figure(figsize=(10, 7))
+    fig, ax = plt.subplots(figsize=(11, 7))
 
-    for track_id in top_ids:
-        track = tracks[tracks["track_id"] == track_id].sort_values("frame")
-        plt.plot(
+    for index, track_id in enumerate(top_ids):
+        track = tracks[
+            tracks["track_id"] == track_id
+        ].sort_values("frame")
+
+        ax.plot(
             track["center_x"],
             track["center_y"],
-            linewidth=1.2,
+            linewidth=1.5,
+            alpha=0.85,
+            color=PALETTE[index % len(PALETTE)],
             label=f"ID {track_id}",
         )
 
-    plt.gca().invert_yaxis()
-    plt.xlabel("Image X (pixels)")
-    plt.ylabel("Image Y (pixels)")
-    plt.title("Trajectories of 15 Most Frequently Observed Tracks")
-    plt.legend(fontsize=7, ncol=3)
-    plt.tight_layout()
-    plt.savefig(PLOT_PATH / "top_trajectories.png", dpi=160)
-    plt.close()
+    ax.invert_yaxis()
+    ax.set_xlabel("Image X (pixels)")
+    ax.set_ylabel("Image Y (pixels)")
+    ax.set_title("Trajectories of 15 Most Frequently Observed Tracks")
+    ax.legend(
+        fontsize=7,
+        ncol=3,
+        frameon=True,
+        facecolor=CREAM,
+        edgecolor=BLUE,
+    )
 
-    print(f"Plots saved to: {PLOT_PATH}")
-    for path in sorted(PLOT_PATH.glob("*.png")):
-        print(f" - {path.name}")
+    style_axis(ax)
+    fig.tight_layout()
+    save_figure(fig, OUTPUT_PATH / "top_trajectories.png")
+
+    print("\nTracking visualizations generated successfully.")
 
 
 if __name__ == "__main__":
