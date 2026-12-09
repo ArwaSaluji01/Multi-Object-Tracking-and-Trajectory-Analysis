@@ -2,102 +2,115 @@
 
 [![Project CI](https://github.com/ArwaSaluji01/Multi-Object-Tracking-and-Trajectory-Analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/ArwaSaluji01/Multi-Object-Tracking-and-Trajectory-Analysis/actions/workflows/ci.yml)
 
-An end-to-end computer vision pipeline for detecting and tracking multiple objects across video frames, analyzing their movement trajectories, comparing tracking configurations, and evaluating tracking predictions against MOT17 ground truth.
+An end-to-end computer vision pipeline for multi-object detection and tracking, trajectory reconstruction, movement analytics, tracker configuration experiments, and ground-truth-based MOT evaluation.
 
 ## Overview
 
-Object detection identifies objects in individual frames, but multi-object tracking associates detections over time to maintain object identities. This project combines YOLO-based detection with ByteTrack to generate object tracks, record movement trajectories, calculate track-level statistics, visualize results, and evaluate tracking performance.
+Object detection identifies objects in individual video frames. Multi-object tracking extends this by associating detections across frames to maintain object identities over time.
 
-The project also emphasizes engineering reliability through validated input data, safer output handling, experiment metadata, automated tests, and continuous integration.
+This project combines **YOLO11n** and **ByteTrack** to process video, assign persistent track IDs, record object observations, reconstruct trajectories, and calculate movement statistics. It also compares three ByteTrack configurations and evaluates tracking predictions against a sequence from the MOT17 benchmark using TrackEval.
+
+The implementation includes input validation, structured experiment outputs, atomic file handling, automated tests, and continuous integration.
 
 ## Key Features
 
-- **Object detection and tracking:** YOLO11n with ByteTrack assigns track IDs across video frames.
-- **Annotated video output:** Visualizes detected objects, bounding boxes, IDs, and trajectories.
+- **Object detection:** YOLO11n detects objects across video frames.
+- **Multi-object tracking:** ByteTrack associates detections and assigns track IDs.
+- **Annotated video:** Exports video with detection boxes, object labels, track IDs, and trajectory trails.
 - **Track analytics:** Calculates track duration, observed frames, displacement, path length, and confidence statistics.
-- **Trajectory analysis:** Computes movement metrics while accounting for gaps between observed frames.
-- **Visualization:** Generates plots for class counts, track durations, path lengths, and selected trajectories.
-- **Configuration experiments:** Compares default, balanced, and persistent ByteTrack settings.
-- **MOT17 evaluation:** Exports predictions and evaluates one MOT17 training sequence with TrackEval.
-- **Input validation:** Checks tracking CSVs and MOT-format files for malformed data, invalid values, and duplicate observations.
-- **Safer outputs:** Uses atomic output handling to reduce the risk of leaving incomplete result files.
-- **Automated quality checks:** Includes pytest tests, Python compilation checks, dependency validation, and GitHub Actions CI.
+- **Trajectory analysis:** Measures path length, net displacement, observation gaps, missing frames, pixel speed, and trajectory straightness.
+- **Movement visualization:** Generates class distribution, track duration, path length, trajectory, speed, straightness, and occupancy plots.
+- **Tracker experiments:** Compares default, balanced, and persistent ByteTrack configurations on the same input video.
+- **MOT17 evaluation:** Exports predictions and evaluates one MOT17 training sequence using TrackEval.
+- **Data validation:** Checks tracking CSV and MOT-format data for malformed values, invalid ranges, and duplicate observations.
+- **Engineering reliability:** Uses atomic output handling, automated tests, and GitHub Actions CI.
 
 ## Pipeline Architecture
 
 ```text
-Input Video
-    |
-    v
-YOLO11n Object Detection
-    |
-    v
-ByteTrack Association
-    |
-    +----------------------+
-    |                      |
-    v                      v
-Annotated Video       Tracking CSV
-                           |
-                           v
-                    Data Validation
-                           |
-              +------------+------------+
-              |            |            |
-              v            v            v
-         Track Summary  Trajectory   Visualizations
-                        Analytics
-              |
-              v
-       Experiment Comparison
+                         Input Video
+                              |
+                              v
+                       YOLO11n Detection
+                              |
+                              v
+                      ByteTrack Association
+                              |
+                 +------------+------------+
+                 |                         |
+                 v                         v
+           Annotated Video           Tracking CSV
+                                           |
+                                           v
+                                     Data Validation
+                                           |
+                              +------------+------------+
+                              |                         |
+                              v                         v
+                       Track Analytics          Trajectory Analysis
+                              |                         |
+                              v                         v
+                       Track Summary             Movement Metrics
+                              |                         |
+                              +------------+------------+
+                                           |
+                                           v
+                                     Visualizations
 
-MOT17 Ground Truth + Exported Predictions
-                    |
-                    v
-                 TrackEval
-                    |
-                    v
-          MOT Tracking Metrics
+                  MOT17 Ground Truth + Predictions
+                              |
+                              v
+                           TrackEval
+                              |
+                              v
+                     HOTA / CLEAR / Identity
 ```
 
 ## Visual Results
 
 ### Multi-Object Tracking
 
-![Tracking Demo](assets/tracking_demo_frame.png)
+![Annotated Tracking Frame](assets/tracking_demo_frame.png)
 
-### Tracking Analytics
-
-| Analysis | Visualization |
-|---|---|
-| Object distribution | Class Counts |
-| Track persistence | Track Duration |
-| Movement distance | Path Length |
-| Object movement | Trajectory Analysis |
+The annotated output illustrates object detections, assigned track IDs, confidence scores, and recent movement trails.
 
 ### Object Distribution
 
-![Class Counts](assets/class_counts.png)
+![Tracked IDs by Class](assets/class_counts.png)
 
-### Track Duration
+Unique track IDs grouped by predicted object class.
 
-![Track Durations](assets/track_durations.png)
+### Track-Level Analytics
 
-### Trajectory Analysis
+| Track duration | Path length |
+|---|---|
+| ![Track Duration Distribution](assets/track_durations.png) | ![Path Length Distribution](assets/path_lengths.png) |
 
-![Path Lengths](assets/path_lengths.png)
+### Trajectory Reconstruction
 
-![Top Trajectories](assets/top_trajectories.png)
+![Top Object Trajectories](assets/top_trajectories.png)
 
-### Tracker Configuration Comparison
+Trajectories of the 15 most frequently observed tracks, reconstructed from bounding-box center coordinates.
 
-![Tracker Comparison](assets/tracker_comparison.png)
+### Movement Analytics
+
+| Occupancy map | Speed distribution |
+|---|---|
+| ![Occupancy Map](assets/occupancy_map.png) | ![Speed Distribution](assets/speed_distribution.png) |
+
+![Trajectory Straightness](assets/trajectory_straightness.png)
+
+### ByteTrack Configuration Comparison
+
+![Tracker Configuration Comparison](assets/tracker_comparison.png)
+
+The comparison reports processing throughput, unique track IDs, short tracks, and within-track observation gaps for the three configurations.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
-| Language | Python |
+| Programming language | Python |
 | Object detection | Ultralytics YOLO11n |
 | Multi-object tracking | ByteTrack |
 | Video processing | OpenCV |
@@ -106,7 +119,7 @@ MOT17 Ground Truth + Exported Predictions
 | Visualization | Matplotlib |
 | Benchmark evaluation | TrackEval, MOTChallenge format |
 | Testing | pytest |
-| Continuous integration | GitHub Actions |
+| CI | GitHub Actions |
 
 ## Repository Structure
 
@@ -115,12 +128,21 @@ multi-object-tracking/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+├── assets/
+│   ├── tracking_demo_frame.png
+│   ├── class_counts.png
+│   ├── track_durations.png
+│   ├── path_lengths.png
+│   ├── top_trajectories.png
+│   ├── tracker_comparison.png
+│   ├── occupancy_map.png
+│   ├── speed_distribution.png
+│   └── trajectory_straightness.png
 ├── configs/
 │   ├── bytetrack_balanced.yaml
 │   └── bytetrack_persistent.yaml
 ├── data/
 │   └── input/
-│       └── sample.mp4
 ├── patches/
 │   ├── trackeval-12c8791-compat.patch
 │   └── trackeval-revision.txt
@@ -130,24 +152,18 @@ multi-object-tracking/
 │   ├── analyze_tracks.py
 │   ├── analyze_trajectories.py
 │   ├── visualize_tracks.py
+│   ├── plot_experiments.py
+│   ├── plot_style.py
 │   ├── evaluate_mot17.py
 │   ├── io_validation.py
 │   └── pipeline_utils.py
 ├── tests/
-│   ├── test_evaluate_mot17.py
-│   ├── test_io_validation.py
-│   ├── test_pipeline_utils.py
-│   ├── test_run_experiments.py
-│   └── test_trajectory_metrics.py
 ├── outputs/
-│   ├── trajectories/
-│   └── benchmark/
 ├── requirements.txt
-├── .gitignore
 └── README.md
 ```
 
-Generated outputs and local dataset files may be excluded from Git. The tree above highlights the principal project components rather than every file.
+Dataset files, model weights, virtual environments, and generated intermediate outputs are managed locally and are not necessarily included in the repository.
 
 ## Getting Started
 
@@ -155,10 +171,10 @@ Generated outputs and local dataset files may be excluded from Git. The tree abo
 
 - Python 3.11
 - Git
-- A compatible environment for the dependencies pinned in `requirements.txt`
 - A video file for tracking
+- Dependencies listed in `requirements.txt`
 
-CPU inference is supported. An NVIDIA GPU may improve throughput when a compatible CUDA environment is available.
+CPU inference is supported. A compatible NVIDIA GPU may improve inference throughput.
 
 ### 1. Clone the repository
 
@@ -167,7 +183,7 @@ git clone https://github.com/ArwaSaluji01/Multi-Object-Tracking-and-Trajectory-A
 cd Multi-Object-Tracking-and-Trajectory-Analysis
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
 **Windows PowerShell**
 
@@ -191,11 +207,11 @@ python -m pip install -r requirements.txt
 python -m pip check
 ```
 
-The first inference run may download the configured YOLO model weights if they are not already available locally.
+The first inference run may download YOLO model weights if they are not already available locally.
 
 ## Usage
 
-Run commands from the repository root with the virtual environment activated. The scripts use their configured input paths and settings; update those settings in the relevant source file or configuration if your local paths differ.
+Run commands from the repository root with the virtual environment activated. The scripts use configured paths and settings in the source files.
 
 ### Run object tracking
 
@@ -203,39 +219,40 @@ Run commands from the repository root with the virtual environment activated. Th
 python -m src.track_video
 ```
 
-The tracking pipeline processes the configured video, runs object detection and tracking, and exports an annotated video and tracking observations.
+Processes the configured video and exports an annotated video and tracking observations.
 
-### Analyze track statistics
+### Analyze tracks
 
 ```bash
 python -m src.analyze_tracks
 ```
 
-This produces a track summary with statistics such as observed frames, first and last frame, duration, displacement, path length, and mean confidence.
+Generates track-level statistics, including observed frames, duration, displacement, path length, and confidence.
 
-### Run advanced trajectory analysis
+### Analyze trajectories
 
 ```bash
 python -m src.analyze_trajectories
 ```
 
-This calculates additional trajectory metrics and saves analysis outputs and plots.
+Calculates trajectory metrics and generates movement-analysis visualizations.
 
-### Generate visualizations
+### Generate tracking visualizations
 
 ```bash
 python -m src.visualize_tracks
 ```
 
-The visualization script generates plots for class counts, path lengths, top trajectories, and track durations.
+Generates class counts, track duration, path length, and top-trajectory plots.
 
 ### Compare tracker configurations
 
 ```bash
 python -m src.run_experiments
+python -m src.plot_experiments
 ```
 
-The experiment runner compares the configured default, balanced, and persistent ByteTrack settings and records tracking statistics and timing metadata. Use the same input video when comparing configurations.
+Runs the default, balanced, and persistent ByteTrack configurations on the same input video and generates a comparison plot.
 
 ### Evaluate on MOT17
 
@@ -243,31 +260,13 @@ The experiment runner compares the configured default, balanced, and persistent 
 python -m src.evaluate_mot17
 ```
 
-This command runs the configured evaluation pipeline for the `MOT17-02-FRCNN` sequence. The MOT17 dataset and the compatible local TrackEval checkout must be available in the expected directory structure.
-
-The evaluation script exports predictions, validates MOT-format data, creates an evaluation manifest, and runs TrackEval. Dataset files and model weights are not necessarily included in this repository.
-
-## Tracking Data Format
-
-The tracking CSV contains one observation per tracked object per frame.
-
-| Column | Description |
-|---|---|
-| `frame` | Frame number |
-| `track_id` | Assigned object identity |
-| `class_name` | Predicted object class |
-| `confidence` | Detection confidence |
-| `x1`, `y1` | Top-left bounding-box coordinates |
-| `x2`, `y2` | Bottom-right bounding-box coordinates |
-| `center_x`, `center_y` | Bounding-box center coordinates |
-
-The observations are used to calculate track-level statistics and reconstruct object trajectories.
+Runs the configured evaluation for `MOT17-02-FRCNN`. The MOT17 dataset and compatible TrackEval checkout must be available locally.
 
 ## Results
 
-### Sample-video analysis
+### Sample-video tracking
 
-The sample-video run produced the following results:
+The sample-video analysis produced:
 
 | Measurement | Result |
 |---|---:|
@@ -279,23 +278,27 @@ The sample-video run produced the following results:
 | Truck track IDs | 23 |
 | Bus track IDs | 13 |
 
-The class-specific counts represent unique track IDs grouped by predicted class, not necessarily unique physical objects. Tracking can assign multiple IDs to the same real-world object if identity is lost and later re-established.
+Class-specific values represent unique track IDs grouped by predicted class. They do not necessarily represent unique physical objects: an object may receive a new ID if tracking continuity is lost and later re-established.
 
-### ByteTrack configuration comparison
+### ByteTrack configuration experiments
 
-The following results were measured on the same sample video. FPS and runtime are environment-dependent.
+The following results were recorded during the latest experiment run on the same sample video.
 
-| Configuration | Observations | Track IDs | Mean observed frames per track | Tracks observed for ≤10 frames | Gap events | Processing FPS |
-|---|---:|---:|---:|---:|---:|---:|
-| Default | 35,369 | 514 | 68.81 | 171 | 290 | 14.86 |
-| Balanced | 34,973 | 449 | 77.89 | 129 | 217 | 14.31 |
-| Persistent | 35,467 | 501 | 70.79 | 168 | 319 | 11.67 |
+| Configuration | Track IDs | Short tracks (≤10 frames) | Within-track observation gaps | Processing FPS |
+|---|---:|---:|---:|---:|
+| Default | 514 | 171 | 290 | 10.50 |
+| Balanced | 449 | 129 | 217 | 8.62 |
+| Persistent | 501 | 168 | 319 | 7.44 |
 
-The balanced configuration produced fewer short tracks and fewer measured detection-gap events in this run, while also producing fewer total track IDs. These statistics alone do not establish that one configuration is universally more accurate. A ground-truth evaluation is needed for a stronger comparison.
+The balanced configuration produced fewer short tracks and fewer within-track observation gaps in this run, while also producing fewer total track IDs.
+
+These are descriptive tracker-output statistics, not direct measures of tracking accuracy. A lower number of track IDs or observation gaps does not independently establish better identity preservation. Ground-truth metrics are needed for a more complete comparison.
+
+Processing FPS is environment-dependent and should be interpreted in the context of the hardware and software used for the run.
 
 ### MOT17 evaluation
 
-The project was evaluated on **one sequence**, `MOT17-02-FRCNN`, from the MOT17 training split—not the full MOT17 benchmark.
+The pipeline was evaluated on **one sequence: `MOT17-02-FRCNN` from the MOT17 training split**.
 
 | Metric | Result |
 |---|---:|
@@ -305,25 +308,42 @@ The project was evaluated on **one sequence**, `MOT17-02-FRCNN`, from the MOT17 
 | MOTA | 19.396 |
 | MOTP | 79.458 |
 | IDF1 | 27.452 |
-| ID switches | 59 |
+| Identity switches | 59 |
 | Ground-truth detections | 18,581 |
 | Predicted detections | 5,585 |
 | Ground-truth identities | 62 |
 | Predicted identities | 106 |
 
-These are baseline results for the specified sequence and configuration. They should not be presented as full-benchmark MOT17 scores or as evidence of state-of-the-art performance.
+These results are a baseline for the specified sequence and tracker configuration. They are **not full MOT17 benchmark results** and are not presented as state-of-the-art performance.
 
-The evaluation manifest records the sequence, tracker, model, configuration, software versions, and relevant input paths to improve traceability.
+The evaluation manifest records the sequence, tracker, model, configuration, software versions, and relevant input paths.
+
+## Metric Definitions
+
+| Metric | Interpretation |
+|---|---|
+| Track duration | Time span between the first and last observed frames of a track |
+| Path length | Sum of distances between consecutive observed positions, in pixels |
+| Net displacement | Distance between the first and last observed positions, in pixels |
+| Mean speed | Mean displacement per observed frame interval, in pixels/frame |
+| Straightness | Ratio of net displacement to path length, bounded between 0 and 1 |
+| Fragmentation gaps | Number of intervals where consecutive observations are separated by more than one frame |
+| Missing frames | Total number of unobserved frames between consecutive observations of a track |
+| HOTA | Combined detection and association tracking accuracy |
+| MOTA | CLEAR MOT accuracy measure |
+| IDF1 | Identity-based F1 score |
+
+Pixel-based movement metrics are image-space measurements. They are not calibrated real-world distances or speeds.
 
 ## Testing and Code Quality
 
-Run the automated tests:
+Run automated tests:
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-Run Python compilation checks:
+Run compilation checks:
 
 ```bash
 python -m compileall -q src tests
@@ -335,42 +355,43 @@ Check dependency consistency:
 python -m pip check
 ```
 
-Check whitespace errors in pending Git changes:
+Check whitespace errors:
 
 ```bash
 git diff --check
 ```
 
-The test suite covers trajectory metrics, invalid inputs, atomic output handling, experiment configuration, and MOT17 evaluation data validation. GitHub Actions runs automated checks on pushes and pull requests.
+The test suite covers trajectory metrics, input validation, atomic output handling, experiment configuration, and MOT-format data validation. GitHub Actions runs automated checks on pushes and pull requests.
 
 ## Engineering Considerations
 
-- Input CSV and MOT-format data are validated before analysis or evaluation.
-- Integer ranges, frame numbers, track IDs, duplicate observations, and non-finite values are checked where applicable.
-- Atomic output handling helps preserve previous completed outputs when a new operation fails.
-- Experiment metadata includes configuration information and timing statistics.
-- TrackEval compatibility changes are preserved as a patch and revision record rather than relying only on undocumented local modifications.
+- Tracking observations and MOT-format data are validated before analysis and evaluation.
+- Invalid numeric values, duplicate observations, malformed rows, and invalid bounding boxes are checked.
+- Atomic output handling helps preserve previous completed outputs when an operation fails.
+- Experiment results include tracker configuration information and timing metadata.
+- TrackEval compatibility changes are maintained through a patch and revision record.
+- Experiment comparisons use the same input video to keep the comparison conditions consistent.
 
 ## Limitations
 
-- Track IDs can fragment when detections are missed, objects overlap, or the tracker loses an identity.
-- Image-space displacement and path length are measured in pixels, not real-world distance.
-- Results depend on detector quality, confidence thresholds, tracker settings, video conditions, and hardware.
-- The experiment comparison is based on one sample video and is not a general performance guarantee.
-- The MOT17 evaluation covers one training sequence. Full-benchmark results require evaluating all required sequences with the appropriate ground truth and sequence maps.
-- The current pipeline does not claim calibrated physical speed estimation, future trajectory prediction, or production deployment readiness.
+- Track identity can fragment during occlusion, missed detections, and crowded scenes.
+- Image-space movement metrics are measured in pixels, not physical units.
+- Tracking quality depends on detection confidence, video conditions, tracker settings, and hardware.
+- Configuration experiments use one sample video and do not establish general performance guarantees.
+- MOT17 evaluation covers one training sequence, not the full benchmark.
+- The pipeline does not currently claim calibrated physical speed estimation, future trajectory prediction, or production deployment readiness.
 
-## Future Improvements
+## Future Work
 
-- Evaluate more MOT17 sequences and compare configurations using HOTA, MOTA, IDF1, and identity-switch counts.
-- Tune detection and association parameters against a consistent validation protocol.
-- Investigate identity fragmentation and occlusion-related failures using qualitative video review.
-- Add representative demo media and a documented, reproducible command-line configuration.
-- Explore trajectory clustering, scene-zone analytics, and calibrated real-world motion estimation where camera geometry is available.
+- Evaluate additional MOT17 sequences and compare configurations across a broader benchmark.
+- Investigate identity fragmentation and occlusion-related failures.
+- Tune detection and association parameters using a consistent validation protocol.
+- Add camera calibration for real-world movement estimation.
+- Explore trajectory clustering and scene-zone analytics.
 
 ## References
 
-- [Ultralytics documentation](https://docs.ultralytics.com/)
-- [ByteTrack paper and project](https://github.com/FoundationVision/ByteTrack)
+- [Ultralytics Documentation](https://docs.ultralytics.com/)
+- [ByteTrack Paper and Implementation](https://github.com/FoundationVision/ByteTrack)
 - [TrackEval](https://github.com/JonathonLuiten/TrackEval)
 - [MOTChallenge](https://motchallenge.net/)
